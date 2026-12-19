@@ -11,5 +11,6 @@ textual>=8,<9
 tzdata
 beautifulsoup4
 undetected-chromedriver
+pdfplumber
 setuptools
 pywin32; sys_platform == "win32"

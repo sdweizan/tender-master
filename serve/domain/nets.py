@@ -43,8 +43,8 @@ NETS = (
     QueryNet(
         "comm",
         "新一代通信网",
-        "中国电信阳光采购网通信工程、软件集成与网络设备采购公告查询。",
-        ("chinatelecom_sun",),
+        "中国电信阳光采购网、中国移动采购与招标网通信工程、软件集成与网络设备采购公告查询。",
+        ("chinatelecom_sun", "cmcc_b2b"),
         open=True,
     ),
     QueryNet(

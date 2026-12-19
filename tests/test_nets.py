@@ -11,7 +11,7 @@ from serve.domain.nets import all_nets, net_for_source, require_open
 
 
 class NetCatalogTest(unittest.TestCase):
-    def test_six_nets_open_and_cover_all_fifteen_sources(self):
+    def test_six_nets_open_and_cover_all_sixteen_sources(self):
         nets = {item.id: item for item in all_nets()}
         self.assertEqual(len(nets), 6)
         opened = [item for item in nets.values() if item.open]
@@ -22,8 +22,10 @@ class NetCatalogTest(unittest.TestCase):
         water = require_open("water")
         self.assertEqual(water.source_ids, ("ccgp_gov", "ggzy_gov", "ccgp_chongqing"))
         self.assertEqual(water.path, "/api/nets/water/notices")
+        comm = require_open("comm")
+        self.assertEqual(comm.source_ids, ("chinatelecom_sun", "cmcc_b2b"))
         sources = load_sources()
-        self.assertEqual(len(sources), 15)
+        self.assertEqual(len(sources), 16)
         for src in sources:
             spider = spider_for(src.id)
             self.assertEqual(spider.spec.id, src.id)

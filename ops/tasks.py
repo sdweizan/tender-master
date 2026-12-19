@@ -254,6 +254,9 @@ class TaskQueue:
         due = []
         for item in self.schedules.find({"enabled": True}):
             last = item.get("lastEnqueuedAt")
+            # MongoDB 存的是无时区的 UTC，读回后需要补上时区，否则无法与 utcnow() 比较。
+            if last is not None and getattr(last, "tzinfo", None) is None:
+                last = last.replace(tzinfo=datetime.timezone.utc)
             interval = datetime.timedelta(minutes=int(item.get("intervalMinutes") or 60))
             if last is None or last <= now - interval:
                 due.append(item)

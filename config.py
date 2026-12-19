@@ -61,6 +61,9 @@ YESCAPTCHA_API_URL = _conf.get("YESCAPTCHA_API_URL", "https://api.yescaptcha.com
 CFCPN_USERNAME = _conf.get("CFCPN_USERNAME", "")
 CFCPN_PASSWORD = _conf.get("CFCPN_PASSWORD", "")
 
+# DeepSeek 大模型增强（正文摘要 + 关键词提取）
+DEEPSEEK_API_KEY = _conf.get("DEEPSEEK_API_KEY", "")
+
 # 六张网按域分库。yuedongData 只留作旧项目的库名，本项目默认不再写入那里。
 COLLECT_DB = _conf.get("COLLECT_DB", "six_collect")
 PROCESS_DB = _conf.get("PROCESS_DB", "six_process")

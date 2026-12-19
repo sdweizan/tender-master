@@ -14,6 +14,14 @@
       </div>
     </div>
 
+    <section v-if="detail.summary || (detail.keywords && detail.keywords.length)" class="ai-box">
+      <h3>AI 摘要与关键词</h3>
+      <div v-if="detail.summary" class="ai-summary">{{ detail.summary }}</div>
+      <div v-if="detail.keywords && detail.keywords.length" class="ai-keywords">
+        <el-tag v-for="(kw, i) in detail.keywords" :key="i" size="small" type="warning" effect="light" class="ai-kw">{{ kw }}</el-tag>
+      </div>
+    </section>
+
     <section v-for="group in groups" :key="group.title">
       <h3>{{ group.title }}</h3>
       <el-descriptions :column="2" border>
@@ -189,7 +197,7 @@ const EXTRA_LABELS = { listTitle: "列表原题", annexNames: "页面附件名",
 const STATUS = { pending: "待样本整理", degraded: "存储降级，原文仍在" }
 const OWN = new Set([
   "title", "contentId", "contacts", "files", "fileUrl", "extra", "detail", "detailText", "briefText", "hasRawHtml", "_id",
-  "keywords", "highlightedWords", "tags", "onclick",
+  "keywords", "summary", "highlightedWords", "tags", "onclick",
 ])
 
 const groups = GROUPS
@@ -352,6 +360,27 @@ function splitRow(line) {
 .detail-fingerprint code {
   color: #2563eb;
   font-weight: 600;
+}
+.ai-box {
+  padding: 14px 18px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.ai-summary {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #1f2937;
+  margin-bottom: 10px;
+}
+.ai-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ai-kw {
+  cursor: default;
 }
 h3 {
   margin: 20px 0 10px;

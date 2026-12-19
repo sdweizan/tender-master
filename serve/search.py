@@ -16,6 +16,8 @@ def notice_filter(text="", notice_type="", area=""):
             {"purchaser": {"$regex": safe, "$options": "i"}},
             {"projectCode": {"$regex": safe, "$options": "i"}},
             {"briefText": {"$regex": safe, "$options": "i"}},
+            {"summary": {"$regex": safe, "$options": "i"}},
+            {"keywords": {"$regex": safe, "$options": "i"}},
         ]
     return query
 
