@@ -25,4 +25,5 @@ def notice_filter(text="", notice_type="", area=""):
 LIST_FIELDS = (
     "contentId", "crawlerId", "source", "title", "noticeType", "area",
     "createTime", "url", "purchaser", "budget", "projectCode", "category", "hasAnnex",
+    "score", "matchLevel", "tags", "procurementCategory",
 )

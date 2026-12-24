@@ -44,6 +44,17 @@
           <span v-else class="el-text">—</span>
         </template>
       </el-table-column>
+      <el-table-column prop="score" label="匹配分" width="110" sortable>
+        <template #default="{ row }">
+          <el-tag v-if="row.score != null" size="small" :type="matchTagType(row.matchLevel)" effect="dark">
+            {{ row.score }} {{ row.matchLevel }}
+          </el-tag>
+          <span v-else class="el-text">—</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="procurementCategory" label="品类" width="110" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.procurementCategory || "—" }}</template>
+      </el-table-column>
       <el-table-column prop="area" label="地区" width="105" show-overflow-tooltip>
         <template #default="{ row }">{{ row.area || "—" }}</template>
       </el-table-column>
@@ -144,6 +155,12 @@ function noticeTagType(type) {
   if (t.includes("中标") || t.includes("成交") || t.includes("结果") || t.includes("候选")) return "success"
   if (t.includes("变更") || t.includes("澄清") || t.includes("流标") || t.includes("终止")) return "warning"
   return "primary"
+}
+
+function matchTagType(level) {
+  if (level === "高") return "danger"
+  if (level === "中") return "warning"
+  return "info"
 }
 
 function emptyDraft() {
