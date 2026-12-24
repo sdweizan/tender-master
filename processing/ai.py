@@ -23,13 +23,21 @@ SYSTEM = (
     "输出 JSON，字段：\n"
     "- summary：2~3 句话概括（采购方、内容、关键要求、金额/时间如提到）\n"
     "- keywords：5~10 个业务关键词（字符串数组）\n"
-    "- score：0~100 的商机匹配分。直接采购 SIM卡/通信模组/AI玩具/语音模组/软件系统开发 = 90~100；"
-    "终端项目大量消耗物联网卡或模组（智能表计/车联网/共享/安防等）= 60~89；弱相关或命中负面清单 <60\n"
-    "- matchLevel：score>=80 为「高」，60~79 为「中」，否则为「低」\n"
-    "- tags：命中的业务标签（从主营关键词的业务线里选，字符串数组，例如 SIM卡/通信模组/AI玩具/软件系统开发/智能表计/车联网）\n"
+    "- score：0~100 商机匹配分，按五档："
+    "95~100=中移物联网/三大运营商直接采购主营品类（AI玩具终端/eSIM服务/通信模组/SIM卡）；"
+    "85~94=其他甲方采购主营品类，或含公司技术能力点的可投标项目；"
+    "70~84=下游终端项目（智能表计/车联网/安防/共享等，消耗公司的卡和模组）；"
+    "50~69=相关但非核心（一般 IT/软硬件采购）；<50=无关或命中负面清单\n"
+    "- matchLevel：score>=85 为「高」，70~84 为「中」，否则为「低」\n"
+    "- tags：命中的业务标签（从主营关键词的业务线里选，字符串数组，例如 SIM卡/通信模组/AI玩具/eSIM物联服务/软件系统开发/智能表计/车联网）\n"
     "- commTech：涉及的通信制式（4G/5G/NB-IoT/Cat.1/Cat.4，多个用顿号分隔，没有则空字符串）\n"
     "- hasTraffic：是否涉及流量资费或连接管理（true/false）\n"
     "- hasAI：是否涉及 AI 或语音功能（true/false）\n"
+    "- procurementCategory：采购品类，从以下选一个：AI玩具终端/eSIM物联服务/通信模组/SIM卡/软件系统/智能终端/其他\n"
+    "- bidThreshold：业绩门槛要求（如「≥100万」「≥500万」，没有则空字符串）\n"
+    "- needIso：是否要求 ISO 体系认证（true/false）\n"
+    "- needPatent：是否要求专利或软件著作权（true/false）\n"
+    "- allowJointVenture：是否接受联合体应答（true/false）\n"
     "只输出 JSON，不要任何其它文字。"
 )
 
@@ -115,6 +123,19 @@ class DeepSeekEnrich:
             out["hasTraffic"] = result["hasTraffic"]
         if isinstance(result.get("hasAI"), bool):
             out["hasAI"] = result["hasAI"]
+
+        category = (result.get("procurementCategory") or "").strip()
+        if category:
+            out["procurementCategory"] = category
+        threshold = (result.get("bidThreshold") or "").strip()
+        if threshold:
+            out["bidThreshold"] = threshold
+        if isinstance(result.get("needIso"), bool):
+            out["needIso"] = result["needIso"]
+        if isinstance(result.get("needPatent"), bool):
+            out["needPatent"] = result["needPatent"]
+        if isinstance(result.get("allowJointVenture"), bool):
+            out["allowJointVenture"] = result["allowJointVenture"]
         return out
 
 
@@ -138,8 +159,8 @@ def _as_int(value):
 
 
 def _match_level(score):
-    if score >= 80:
+    if score >= 85:
         return "高"
-    if score >= 60:
+    if score >= 70:
         return "中"
     return "低"
