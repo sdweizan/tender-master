@@ -29,7 +29,7 @@
         <el-button @click="reset">重置</el-button>
       </el-form-item>
     </el-form>
-    <el-table v-loading="loading" :data="rows" empty-text="没有匹配的公告。库没连通时先看上方提示。" stripe @row-dblclick="openDetail">
+    <el-table v-loading="loading" :data="rows" empty-text="没有匹配的公告。库没连通时先看上方提示。" stripe @row-dblclick="openDetail" @sort-change="onSortChange">
       <el-table-column prop="title" label="标讯标题" min-width="260" show-overflow-tooltip>
         <template #default="{ row }">
           <a class="notice-title-link" @click.stop="openDetail(row)">{{ row.title }}</a>
@@ -44,7 +44,7 @@
           <span v-else class="el-text">—</span>
         </template>
       </el-table-column>
-      <el-table-column prop="score" label="匹配分" width="110">
+      <el-table-column prop="score" label="匹配分" width="110" sortable="custom">
         <template #default="{ row }">
           <el-tag v-if="row.score != null" size="small" :type="matchTagType(row.matchLevel)" effect="dark">
             {{ row.score }} {{ row.matchLevel }}
@@ -58,7 +58,7 @@
       <el-table-column prop="area" label="地区" width="105" show-overflow-tooltip>
         <template #default="{ row }">{{ row.area || "—" }}</template>
       </el-table-column>
-      <el-table-column prop="createTime" label="发布日期" width="115" />
+      <el-table-column prop="createTime" label="发布日期" width="115" sortable="custom" />
       <el-table-column label="操作" width="155" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">查看</el-button>
@@ -142,6 +142,8 @@ const size = ref(10)
 const total = ref(0)
 const rows = ref([])
 const loading = ref(false)
+const sortBy = ref("score")
+const order = ref("desc")
 const saving = ref(false)
 const editorOpen = ref(false)
 const creating = ref(true)
@@ -188,7 +190,7 @@ async function load(nextPage) {
   if (typeof nextPage === "number") page.value = nextPage
   loading.value = true
   try {
-    const data = await listNotices({ ...form, page: page.value, size: size.value })
+    const data = await listNotices({ ...form, page: page.value, size: size.value, sortBy: sortBy.value, order: order.value })
     rows.value = data.items || []
     total.value = data.total || 0
   } catch (error) {
@@ -198,6 +200,17 @@ async function load(nextPage) {
   } finally {
     loading.value = false
   }
+}
+
+function onSortChange({ prop, order: dir }) {
+  if (!dir) {
+    sortBy.value = "score"
+    order.value = "desc"
+  } else {
+    sortBy.value = prop
+    order.value = dir === "ascending" ? "asc" : "desc"
+  }
+  load(1)
 }
 function reset() {
   form.q = ""

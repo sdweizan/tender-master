@@ -213,7 +213,7 @@ class CollectStore:
             return []
         return [name for name in self.collect.list_collection_names() if name.startswith("notices_")]
 
-    def search_notices(self, source_id="", text="", notice_type="", area="", page=1, size=20):
+    def search_notices(self, source_id="", text="", notice_type="", area="", page=1, size=20, sort_by="score", order="desc"):
         from serve.search import LIST_FIELDS, notice_filter
         if not self.online:
             raise RuntimeError("存储未连通")
@@ -221,6 +221,8 @@ class CollectStore:
         size = min(50, max(1, int(size or 20)))
         query = notice_filter(text, notice_type, area)
         projection = {field: 1 for field in LIST_FIELDS}
+        field = sort_by if sort_by in _SORTABLE else "score"
+        asc = order == "asc"
         total = 0
         rows = []
         fetch = page * size
@@ -230,13 +232,17 @@ class CollectStore:
             scopes = read_scopes(source_id)
         else:
             scopes = [(name, {}) for name in self._notice_names("")]
+        mongo_dir = 1 if asc else -1
+        mongo_sort = [(field, mongo_dir)]
+        if field != "createTime":
+            mongo_sort.append(("createTime", -1))
         for name, extra in scopes:
             column = self.collect[name]
             scoped = dict(query)
             scoped.update(extra)
             total += column.count_documents(scoped)
-            rows.extend(column.find(scoped, projection).sort([("score", -1), ("createTime", -1)]).limit(fetch))
-        rows.sort(key=_score_key, reverse=True)
+            rows.extend(column.find(scoped, projection).sort(mongo_sort).limit(fetch))
+        rows.sort(key=_sort_key(field), reverse=(not asc))
         start = (page - 1) * size
         return {"page": page, "size": size, "total": total, "items": [_public(item) for item in rows[start:start + size]]}
 
@@ -469,7 +475,15 @@ def _public(row):
     return row
 
 
-def _score_key(item):
-    """按商机匹配分降序排序，未打分(score 为空)的排最后；同分按发布时间新到旧。"""
-    score = item.get("score")
-    return (score if score is not None else -1, item.get("createTime") or "")
+# 允许排序的字段（其它字段不参与排序）
+_SORTABLE = {"score", "createTime", "noticeType", "area", "title", "source"}
+
+
+def _sort_key(field):
+    """通用排序键。score 未打分按 -1（排最后），其它字段空值按空串。"""
+    def key(item):
+        val = item.get(field)
+        if val is None:
+            val = -1 if field == "score" else ""
+        return val
+    return key

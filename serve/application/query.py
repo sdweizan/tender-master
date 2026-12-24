@@ -20,7 +20,7 @@ def describe_nets(source_names):
     return rows
 
 
-def search_net(store, net_id="", text="", notice_type="", area="", source_id="", page=1, size=20):
+def search_net(store, net_id="", text="", notice_type="", area="", source_id="", page=1, size=20, sort_by="score", order="desc"):
     if net_id and net_id != "all":
         net = require_open(net_id)
         if source_id and source_id not in net.source_ids:
@@ -42,9 +42,9 @@ def search_net(store, net_id="", text="", notice_type="", area="", source_id="",
     page = max(1, int(page or 1))
     size = min(50, max(1, int(size or 20)))
     if not net_id or net_id == "all":
-        found = store.search_notices(source_id or "", text, notice_type, area, page, size)
+        found = store.search_notices(source_id or "", text, notice_type, area, page, size, sort_by, order)
     else:
-        found = store.search_notices(source_ids, text, notice_type, area, page, size)
+        found = store.search_notices(source_ids, text, notice_type, area, page, size, sort_by, order)
     return {
         "net": net_key,
         "netName": net_name,

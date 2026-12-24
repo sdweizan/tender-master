@@ -45,9 +45,11 @@ def grid_notices(
     source: str = Query("", description="采集源头编号。空着则新型电网全部源头一起查。"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=50),
+    sortBy: str = Query("score", description="排序字段：score 匹配分 / createTime 发布时间等"),
+    order: str = Query("desc", description="排序方向：desc 降序 / asc 升序"),
 ):
     try:
-        return search_net(_store(request), "power-grid", q, noticeType, area, source, page, size)
+        return search_net(_store(request), "power-grid", q, noticeType, area, source, page, size, sortBy, order)
     except (KeyError, ValueError, RuntimeError) as exc:
         _fail(exc)
 
@@ -78,9 +80,11 @@ def net_notices(
     source: str = Query("", description="采集源头编号。空着则这张网下的全部源头一起查。"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=50),
+    sortBy: str = Query("score", description="排序字段：score 匹配分 / createTime 发布时间等"),
+    order: str = Query("desc", description="排序方向：desc 降序 / asc 升序"),
 ):
     try:
-        return search_net(_store(request), net_id, q, noticeType, area, source, page, size)
+        return search_net(_store(request), net_id, q, noticeType, area, source, page, size, sortBy, order)
     except (KeyError, ValueError, RuntimeError) as exc:
         _fail(exc)
 

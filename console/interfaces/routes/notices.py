@@ -59,9 +59,11 @@ def notices(
     source: str = "",
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=50),
+    sortBy: str = "score",
+    order: str = "desc",
 ):
     try:
-        return search_net(_store(request), net or "all", q, noticeType, area, source, page, size)
+        return search_net(_store(request), net or "all", q, noticeType, area, source, page, size, sortBy, order)
     except (KeyError, ValueError, RuntimeError) as exc:
         _fail(exc)
 
