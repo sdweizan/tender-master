@@ -44,7 +44,7 @@
           <span v-else class="el-text">—</span>
         </template>
       </el-table-column>
-      <el-table-column prop="score" label="匹配分" width="110" sortable>
+      <el-table-column prop="score" label="匹配分" width="110">
         <template #default="{ row }">
           <el-tag v-if="row.score != null" size="small" :type="matchTagType(row.matchLevel)" effect="dark">
             {{ row.score }} {{ row.matchLevel }}

@@ -235,8 +235,8 @@ class CollectStore:
             scoped = dict(query)
             scoped.update(extra)
             total += column.count_documents(scoped)
-            rows.extend(column.find(scoped, projection).sort("createTime", -1).limit(fetch))
-        rows.sort(key=lambda item: item.get("createTime") or "", reverse=True)
+            rows.extend(column.find(scoped, projection).sort([("score", -1), ("createTime", -1)]).limit(fetch))
+        rows.sort(key=_score_key, reverse=True)
         start = (page - 1) * size
         return {"page": page, "size": size, "total": total, "items": [_public(item) for item in rows[start:start + size]]}
 
@@ -467,3 +467,9 @@ def _public(row):
     row = dict(row)
     row["_id"] = str(row.get("_id"))
     return row
+
+
+def _score_key(item):
+    """按商机匹配分降序排序，未打分(score 为空)的排最后；同分按发布时间新到旧。"""
+    score = item.get("score")
+    return (score if score is not None else -1, item.get("createTime") or "")
