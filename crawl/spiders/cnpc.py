@@ -139,6 +139,8 @@ class CnpcSpider:
             if len(driver.window_handles) > 1:
                 driver.switch_to.window(driver.window_handles[-1])
             page.wait_css(DETAIL_BOX)
+            # 正文是 Vue 异步渲染的，等 loading 遮罩消失再抓，否则只抓到骨架和「返回」按钮
+            page.wait_gone(".el-loading-mask")
             page.glance()
             box = driver.find_element(By.CSS_SELECTOR, DETAIL_BOX)
             html = box.get_attribute("outerHTML") or ""

@@ -104,6 +104,15 @@ class Page:
     def wait_css(self, css):
         self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, css)))
 
+    def wait_gone(self, css, timeout=20):
+        """等待某个元素消失（用于 Vue 异步渲染时的 loading 遮罩等）。超时则继续。"""
+        try:
+            WebDriverWait(self.driver, timeout).until_not(
+                EC.presence_of_element_located((By.CSS_SELECTOR, css))
+            )
+        except Exception:
+            return
+
     def click_css(self, css):
         element = self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, css)))
         self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", element)
