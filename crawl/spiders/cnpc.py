@@ -169,7 +169,7 @@ class CnpcSpider:
                 file_urls=[],
                 biz_net=self.spec.net_name,
                 industry_hint="石油化工",
-                extra={"annexNames": annex_names} if annex_names else {},
+                extra={"detailIsList": True, "annexNames": annex_names} if annex_names else {"detailIsList": True},
             )
             doc["files"] = store_files(self.spec.net, self.spec.id, fingerprint, [])
             doc["script"] = self.spec.script

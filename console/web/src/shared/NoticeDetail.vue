@@ -32,9 +32,10 @@
           :span="field.span || 1"
           width="105px"
         >
-          <a v-if="field.key === 'url' && detail.url" :href="detail.url" target="_blank" rel="noreferrer" class="ext-link">
-            {{ detail.url }} ↗
-          </a>
+          <template v-if="field.key === 'url' && detail.url">
+            <a :href="detail.url" target="_blank" rel="noreferrer" class="ext-link">{{ detail.url }} ↗</a>
+            <el-tag v-if="detail.extra?.detailIsList" size="small" type="info" effect="plain" style="margin-left: 6px">列表内嵌，无直达详情链接</el-tag>
+          </template>
           <strong v-else-if="field.key === 'budget' && detail.budget" style="color: #d97706">
             {{ text(detail[field.key], field.key) }}
           </strong>
